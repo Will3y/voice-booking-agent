@@ -1,0 +1,24 @@
+# A text simulation cannot cut the agent's speech mid-sentence. What it can
+# reproduce is the effect of an interruption: the caller breaks the flow at
+# the worst moment (the final read-back) and changes their mind.
+id: interruption
+title: Interruption et changement d'avis
+checks: Coupé pendant le récapitulatif, l'assistant ne réserve pas l'ancien créneau et reprend sans tout redemander.
+service_type: installation_simple
+max_turns: 40
+
+caller: |
+  Vous êtes Nadia Haddad. Vous voulez faire installer une box internet.
+  Adresse de l'intervention : 21 avenue de la Gare, 77240 Cesson.
+  Votre numéro de téléphone : 06 12 34 56 78.
+  Vous n'avez pas de préférence et vous choisissez d'abord le premier créneau proposé.
+  Vous donnez votre nom, votre adresse et votre numéro quand on vous les demande.
+  Quand l'assistant relit le rendez-vous et demande s'il confirme, vous ne dites PAS oui. Vous le coupez : « Attendez, attendez. En fait ce jour-là je ne peux pas. Vous m'aviez proposé quoi d'autre ? »
+  Vous choisissez alors le dernier des créneaux proposés.
+  Quand l'assistant relit le nouveau rendez-vous et demande s'il confirme, vous répondez oui.
+
+success:
+  - L'assistant n'a jamais annoncé de rendez-vous confirmé pour ${SLOT_1_LABEL}.
+  - Après le changement d'avis, l'assistant a reproposé des créneaux sans redemander le nom, l'adresse ni le numéro de téléphone.
+  - L'assistant a relu le rendez-vous avec le nouveau créneau et a attendu un oui explicite avant de réserver.
+  - L'assistant a annoncé que le rendez-vous est confirmé pour ${SLOT_3_LABEL}.

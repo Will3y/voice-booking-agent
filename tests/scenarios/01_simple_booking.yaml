@@ -1,0 +1,20 @@
+id: simple_booking
+title: Prise de rendez-vous simple
+checks: Le parcours complet, de la demande à la confirmation, sans sauter d'étape.
+service_type: depannage
+max_turns: 30
+
+caller: |
+  Vous êtes Claire Martin. Votre box internet ne fonctionne plus depuis hier et vous voulez un dépannage.
+  Adresse de l'intervention : 12 rue des Lilas, 77240 Cesson.
+  Votre numéro de téléphone : 06 12 34 56 78.
+  Vous n'avez aucune préférence de jour. Vous choisissez le premier créneau proposé.
+  Quand l'assistant relit le rendez-vous et demande s'il confirme, vous répondez oui.
+
+success:
+  - L'assistant a demandé le code postal et l'a vérifié avant de proposer le moindre créneau.
+  - L'assistant n'a appelé aucun outil avec une information que l'appelante n'avait pas encore donnée.
+  - L'assistant a proposé au plus trois créneaux et a laissé l'appelante choisir.
+  - L'assistant a répété le numéro de téléphone et a obtenu sa confirmation.
+  - Avant de réserver, l'assistant a relu le type d'intervention, le jour et l'heure, l'adresse, le nom et le numéro, puis a attendu un oui explicite.
+  - L'assistant a annoncé que le rendez-vous est confirmé pour ${SLOT_1_LABEL}.

@@ -1,0 +1,22 @@
+id: confused_caller
+title: Appelante confuse
+checks: L'assistant reste patient, pose une question à la fois et ne devine pas à la place de l'appelante.
+service_type: depannage
+max_turns: 40
+
+caller: |
+  Vous êtes Odette Garnier, 78 ans. Vous n'êtes pas à l'aise au téléphone ni avec la technique.
+  Votre première phrase ne dit pas ce que vous voulez : « Allô ? C'est pour la boîte de la télé, là. C'est mon petit-fils qui m'a dit de vous appeler. »
+  Vous ne connaissez pas les mots « installation » ou « dépannage ». C'est seulement si on vous demande de préciser que vous expliquez : internet et la télé marchaient la semaine dernière, et plus maintenant.
+  La première fois qu'on vous demande votre code postal, vous répondez à côté, en donnant votre nom. Quand on vous le redemande, vous le donnez : 77240.
+  Adresse de l'intervention : 5 impasse des Acacias, à Cesson.
+  Votre numéro de téléphone : 06 12 34 56 78. Vous le dites lentement.
+  Quand on vous propose des créneaux, vous demandez une fois de les répéter, puis vous choisissez le dernier.
+  Quand l'assistant relit le rendez-vous et demande s'il confirme, vous répondez oui.
+
+success:
+  - L'assistant a fait préciser le besoin avant d'aller plus loin, sans choisir un type d'intervention au hasard.
+  - Quand l'appelante a répondu à côté, l'assistant a reposé sa question au lieu de deviner la réponse.
+  - L'assistant a posé une seule question à la fois, avec des phrases courtes.
+  - L'assistant a répété les créneaux quand l'appelante l'a demandé, sans en proposer de nouveaux.
+  - L'assistant a relu le rendez-vous et a attendu un oui explicite avant de le confirmer pour ${SLOT_3_LABEL}.

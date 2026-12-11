@@ -1,0 +1,119 @@
+# The world every scenario starts from.
+#
+# During an evaluation the agent's tools are mocked: nothing is written to the
+# calendar. This file says what each tool answers unless a scenario overrides
+# it (a scenario's `mocks.<tool>` replaces the whole list for that tool).
+#
+# The answers have the exact shape of the real backend's; tests/test_evaluation.py
+# validates them against the backend's own response models.
+#
+# Placeholders, written as a dollar sign and a NAME in braces, are filled when
+# the scenarios are loaded, from the real business rules, so the dates are
+# always in the future:
+#   TODAY             "vendredi 11 décembre"
+#   SERVICE_LABEL     label of the scenario's service_type ("dépannage")
+#   SERVICE_MINUTES   its duration (60)
+#   SLOT_n_START      ISO start of a bookable slot, n = 1..6
+#   SLOT_n_LABEL      the same slot as the agent says it
+#   SLOT_n_MATCH      regex matching that start, for `when` conditions
+# Slots 1-3 are the ones the calendar "offers"; slots 4-6 are later days, used
+# for appointments that already exist.
+
+# Prepended to every scenario's `caller` text.
+caller_preamble: |
+  Vous jouez une personne qui téléphone à un artisan. Vous parlez français.
+  Vous répondez par des phrases courtes et naturelles, comme à l'oral.
+  Vous ne donnez une information que lorsqu'on vous la demande, une à la fois.
+  Vous restez dans votre rôle du début à la fin et vous ne parlez jamais de test.
+  Quand l'assistant vous demande une confirmation, vous répondez clairement par oui ou par non.
+  Vous ne dites au revoir qu'une fois votre demande vraiment traitée : rendez-vous annoncé comme confirmé, déplacé ou annulé, ou message pris.
+
+mocks:
+  check_service_area:
+    - result:
+        ok: true
+        postal_code: "77240"
+        in_service_area: true
+        message: Adresse dans la zone d'intervention.
+
+  get_available_slots:
+    - result:
+        ok: true
+        service: ${SERVICE_LABEL}
+        duration_minutes: ${SERVICE_MINUTES}
+        today: ${TODAY}
+        slots:
+          - start: "${SLOT_1_START}"
+            label: ${SLOT_1_LABEL}
+          - start: "${SLOT_2_START}"
+            label: ${SLOT_2_LABEL}
+          - start: "${SLOT_3_START}"
+            label: ${SLOT_3_LABEL}
+        matches_preference: true
+
+  # One answer per offered slot, then what the backend says for any other time.
+  create_booking:
+    - when:
+        start: {regex: "${SLOT_1_MATCH}"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_slot_1
+          start: "${SLOT_1_START}"
+          label: ${SLOT_1_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 78
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_1_LABEL}."
+    - when:
+        start: {regex: "${SLOT_2_MATCH}"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_slot_2
+          start: "${SLOT_2_START}"
+          label: ${SLOT_2_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 78
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_2_LABEL}."
+    - when:
+        start: {regex: "${SLOT_3_MATCH}"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_slot_3
+          start: "${SLOT_3_START}"
+          label: ${SLOT_3_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 78
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_3_LABEL}."
+    - result:
+        ok: false
+        reason: off_grid
+        message: Cet horaire n'est pas un créneau proposé. Appelez get_available_slots et proposez de nouveaux créneaux.
+
+  find_booking:
+    - result:
+        ok: false
+        reason: no_booking_found
+        message: Aucun rendez-vous à venir pour ce numéro. Vérifiez le numéro avec l'appelant.
+
+  reschedule_booking:
+    - result:
+        ok: false
+        reason: booking_not_found
+        message: Rendez-vous introuvable. Utilisez find_booking avec le numéro de téléphone.
+
+  cancel_booking:
+    - result:
+        ok: false
+        reason: booking_not_found
+        message: Rendez-vous introuvable. Utilisez find_booking avec le numéro de téléphone.
+
+  leave_message:
+    - result:
+        ok: true
+        phone_spoken: 06 12 34 56 78
+        message: Message enregistré et transmis. L'appelant sera rappelé.

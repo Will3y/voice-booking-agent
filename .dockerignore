@@ -9,6 +9,7 @@
 data
 tests
 scripts
+evaluation
 reports
 **/__pycache__
 .mypy_cache

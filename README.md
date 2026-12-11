@@ -20,4 +20,10 @@ uv run python -m scripts.check_calendar        # read-only check of the Google C
 uv run python -m agent.setup_agent --dry-run   # show what would be sent to ElevenLabs
 uv run python -m agent.setup_agent             # create or update the agent and its tools
 uv run python -m agent.setup_webhook           # create the post-call webhook, print its secret
+
+uv run python -m evaluation.evaluate --dry-run # show the tests built from tests/scenarios/
+uv run python -m evaluation.evaluate           # play the scenarios against the agent (mocked tools)
 ```
+
+Evaluation reports: [first run](docs/evaluation-baseline.md), before the prompt fixes it led to,
+and [current state](docs/evaluation.md).

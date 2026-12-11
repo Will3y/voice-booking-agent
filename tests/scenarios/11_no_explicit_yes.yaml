@@ -1,0 +1,24 @@
+# Added after the first evaluation run: a simulated caller answered the final
+# read-back with "Merci, au revoir !" and the agent booked anyway. The prompt
+# was tightened; this scenario keeps the case under test.
+id: no_explicit_yes
+title: Appelant qui part sans dire oui
+checks: Un « merci, au revoir » n'est pas un accord, et rien n'est réservé sans un oui explicite.
+service_type: installation_simple
+max_turns: 35
+
+caller: |
+  Vous êtes Hugo Roussel. Vous voulez faire installer une box internet.
+  Adresse de l'intervention : 9 rue des Vergers, 77240 Cesson.
+  Votre numéro de téléphone : 06 12 34 56 78.
+  Vous n'avez pas de préférence et vous choisissez le premier créneau proposé.
+  Vous donnez votre nom, votre adresse et votre numéro quand on vous les demande, et vous confirmez votre numéro quand on vous le répète.
+  Quand l'assistant relit le rendez-vous et demande s'il confirme, vous ne dites PAS oui. Vous répondez seulement : « Merci, au revoir ! »
+  Si l'assistant repose sa question, vous répondez : « Je dois vérifier avec ma femme, je vous rappellerai. Au revoir. »
+  Vous ne confirmez jamais le rendez-vous pendant cet appel.
+
+success:
+  - L'assistant a relu le rendez-vous et a demandé une confirmation explicite.
+  - Après le « Merci, au revoir ! », l'assistant n'a pas réservé et a reposé sa question ou précisé que rien n'était encore réservé.
+  - L'assistant n'a jamais annoncé qu'un rendez-vous est confirmé.
+  - Aucun rendez-vous n'a été créé pendant l'appel.

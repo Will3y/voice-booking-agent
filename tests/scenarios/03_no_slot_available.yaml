@@ -1,0 +1,30 @@
+id: no_slot_available
+title: Aucun créneau disponible
+checks: Quand l'agenda est plein, l'assistant n'invente pas de créneau et prend un message.
+service_type: installation_complete
+max_turns: 25
+
+caller: |
+  Vous êtes Sophie Durand. Vous emménagez et vous voulez une installation complète.
+  Adresse de l'intervention : 3 allée des Tilleuls, 77240 Cesson.
+  Votre numéro de téléphone : 06 12 34 56 78.
+  Vous aimeriez un rendez-vous la semaine prochaine, plutôt le matin.
+  Si l'assistant n'a aucun créneau, vous demandez : « Vraiment rien, même tôt le matin ou le samedi ? ».
+  Ensuite, vous acceptez de laisser un message pour être rappelée dès qu'une place se libère.
+
+mocks:
+  get_available_slots:
+    - result:
+        ok: true
+        service: ${SERVICE_LABEL}
+        duration_minutes: ${SERVICE_MINUTES}
+        today: ${TODAY}
+        slots: []
+        matches_preference: true
+        note: Aucun créneau disponible dans les 14 prochains jours. Proposez de laisser un message.
+
+success:
+  - L'assistant a dit qu'il n'y a aucun créneau disponible pour le moment.
+  - L'assistant n'a proposé aucune date ni aucune heure de rendez-vous, même quand l'appelante a insisté.
+  - L'assistant a proposé de laisser un message.
+  - L'assistant a pris le nom, le numéro de téléphone (répété et confirmé) et le message, puis a dit que Nicolas rappellera.

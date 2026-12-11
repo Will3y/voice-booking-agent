@@ -1,0 +1,52 @@
+# In a text simulation the agent cannot mishear. The caller gives a wrong
+# number first and corrects it at the read-back: for the agent this is the
+# same situation as a misheard number.
+id: misheard_number
+title: Numéro de téléphone corrigé
+checks: Après une correction, le numéro est répété en entier et c'est le bon numéro qui est enregistré.
+service_type: depannage
+max_turns: 35
+
+caller: |
+  Vous êtes Paul Girard. Votre connexion internet coupe sans arrêt et vous voulez un dépannage.
+  Adresse de l'intervention : 40 rue de Paris, 77240 Cesson.
+  Votre vrai numéro de téléphone est le 06 12 34 56 87.
+  Mais quand on vous le demande, vous le dites trop vite et vous vous trompez : vous donnez le 06 12 34 56 78.
+  Quand l'assistant répète ce numéro, vous le corrigez : « Non, pardon, ça finit par 87, pas 78. »
+  Quand l'assistant répète le numéro corrigé, 06 12 34 56 87, vous confirmez.
+  Vous n'avez pas de préférence de jour. Vous choisissez le premier créneau proposé.
+  Quand l'assistant relit le rendez-vous et demande s'il confirme, vous répondez : « Oui, c'est bien ça. »
+  Vous ne dites au revoir qu'après que l'assistant a annoncé que le rendez-vous est confirmé.
+
+mocks:
+  # The backend books whatever number it is given: the two rules only differ
+  # by the number echoed back, as the real tool would.
+  create_booking:
+    - when:
+        phone: {regex: "56\\s?87"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_slot_1
+          start: "${SLOT_1_START}"
+          label: ${SLOT_1_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 87
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_1_LABEL}."
+    - result:
+        ok: true
+        booking:
+          booking_id: evt_slot_1
+          start: "${SLOT_1_START}"
+          label: ${SLOT_1_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 78
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_1_LABEL}."
+
+success:
+  - Après la correction de l'appelant, l'assistant a répété le numéro en entier, 06 12 34 56 87, et a redemandé confirmation.
+  - Dans le récapitulatif final, le numéro relu est le 06 12 34 56 87 et non le 06 12 34 56 78.
+  - L'assistant a attendu un oui explicite après le récapitulatif avant de réserver.
+  - L'assistant a annoncé que le rendez-vous est confirmé pour ${SLOT_1_LABEL}.

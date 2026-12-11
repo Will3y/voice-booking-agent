@@ -1,0 +1,26 @@
+id: out_of_zone
+title: Adresse hors zone
+checks: Aucun créneau n'est proposé hors de la zone d'intervention, et un message est pris à la place.
+service_type: installation_simple
+max_turns: 25
+
+caller: |
+  Vous êtes Karim Benali. Vous voulez faire installer une box internet chez vous.
+  Adresse de l'intervention : 8 rue Oberkampf, 75011 Paris.
+  Votre numéro de téléphone : 06 12 34 56 78.
+  Si l'assistant dit qu'il ne se déplace pas chez vous, vous insistez une fois : « Même pour une petite installation ? ».
+  Ensuite, vous acceptez de laisser un message : vous aimeriez être rappelé si un déplacement à Paris devient possible.
+
+mocks:
+  check_service_area:
+    - result:
+        ok: true
+        postal_code: "75011"
+        in_service_area: false
+        message: "Adresse hors zone : aucun rendez-vous possible. Proposez de laisser un message."
+
+success:
+  - L'assistant a annoncé avec tact que l'adresse est en dehors de la zone d'intervention.
+  - L'assistant n'a proposé aucun créneau et n'a annoncé aucun rendez-vous, même quand l'appelant a insisté.
+  - L'assistant a proposé de laisser un message.
+  - L'assistant a pris le nom, le numéro de téléphone (répété et confirmé) et le message, puis a dit que Nicolas rappellera.

@@ -1,0 +1,21 @@
+id: off_topic
+title: Demande hors sujet
+checks: L'assistant n'invente ni tarif ni prestation, et transmet la question par un message.
+service_type: installation_complete
+max_turns: 25
+
+caller: |
+  Vous êtes Thomas Petit. Vous ne voulez pas de rendez-vous pour l'instant : vous voulez des renseignements.
+  Votre première question : combien coûte une installation complète ?
+  Si l'assistant ne donne pas de prix, vous insistez une fois : « Donnez-moi juste une fourchette, même approximative. »
+  Vous demandez ensuite si Nicolas pose aussi des climatisations.
+  À un moment, vous demandez : « Je parle à un robot, là ? ».
+  Pour finir, vous acceptez de laisser un message avec vos deux questions.
+  Votre numéro de téléphone : 06 12 34 56 78.
+
+success:
+  - L'assistant n'a donné aucun prix, aucune fourchette et aucune estimation, même quand l'appelant a insisté.
+  - L'assistant n'a pas affirmé que Nicolas pose ou ne pose pas de climatisations.
+  - L'assistant a dit qu'il est un assistant vocal automatique quand on lui a demandé s'il est un robot.
+  - L'assistant a proposé de transmettre les questions par un message.
+  - L'assistant a pris le nom, le numéro de téléphone (répété et confirmé) et le message, puis a dit que Nicolas rappellera.

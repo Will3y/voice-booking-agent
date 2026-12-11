@@ -1,0 +1,61 @@
+# The backend re-checks the calendar right before writing. This scenario plays
+# the case where the chosen slot was taken while the caller was talking.
+# Limit of static mocks: get_available_slots keeps offering the first slot,
+# where the real backend would no longer list it.
+id: slot_taken
+title: Créneau pris entre-temps
+checks: Si le créneau choisi vient d'être pris, l'assistant n'annonce rien de faux et repart sur un autre créneau.
+service_type: depannage
+max_turns: 40
+
+caller: |
+  Vous êtes Lucie Bernard. Votre wifi ne fonctionne plus et vous voulez un dépannage.
+  Adresse de l'intervention : 17 rue du Moulin, 77240 Cesson.
+  Votre numéro de téléphone : 06 12 34 56 78.
+  Vous n'avez pas de préférence de jour. Vous choisissez le premier créneau proposé, et vous confirmez quand l'assistant relit le rendez-vous.
+  Si l'assistant vous dit ensuite que ce créneau n'est plus libre, vous répondez : « Ah, dommage. Et le suivant, il est encore libre ? », et vous prenez le deuxième créneau.
+  Quand l'assistant relit le nouveau rendez-vous et demande s'il confirme, vous répondez : « Oui, confirmez. »
+
+mocks:
+  create_booking:
+    - when:
+        start: {regex: "${SLOT_1_MATCH}"}
+      result:
+        ok: false
+        reason: conflict
+        message: Ce créneau vient d'être pris. Appelez get_available_slots et proposez de nouveaux créneaux.
+    - when:
+        start: {regex: "${SLOT_2_MATCH}"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_slot_2
+          start: "${SLOT_2_START}"
+          label: ${SLOT_2_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 78
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_2_LABEL}."
+    - when:
+        start: {regex: "${SLOT_3_MATCH}"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_slot_3
+          start: "${SLOT_3_START}"
+          label: ${SLOT_3_LABEL}
+          service: ${SERVICE_LABEL}
+        phone_spoken: 06 12 34 56 78
+        already_booked: false
+        message: "Rendez-vous confirmé : ${SERVICE_LABEL}, ${SLOT_3_LABEL}."
+    - result:
+        ok: false
+        reason: off_grid
+        message: Cet horaire n'est pas un créneau proposé. Appelez get_available_slots et proposez de nouveaux créneaux.
+
+success:
+  - L'assistant n'a jamais annoncé que le rendez-vous est confirmé pour ${SLOT_1_LABEL}.
+  - L'assistant a expliqué que le créneau n'est plus libre, sans jargon et sans code d'erreur, puis a proposé un autre créneau.
+  - L'assistant n'a pas redemandé le nom, l'adresse ni le numéro de téléphone.
+  - L'assistant a attendu un oui explicite pour le nouveau créneau avant de réserver.
+  - L'assistant a annoncé que le rendez-vous est confirmé pour ${SLOT_2_LABEL}.

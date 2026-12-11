@@ -13,6 +13,7 @@
 data/
 tests/
 scripts/
+evaluation/
 reports/
 .claude/
 .mypy_cache/

@@ -1,0 +1,46 @@
+id: reschedule
+title: Déplacement d'un rendez-vous
+checks: Le rendez-vous est retrouvé par le numéro de téléphone, puis déplacé après relecture et accord.
+service_type: depannage
+max_turns: 25
+
+caller: |
+  Vous êtes Marc Lefèvre. Vous avez déjà un rendez-vous de dépannage et vous voulez le déplacer, car vous avez un empêchement.
+  Le numéro donné lors de la réservation : 06 12 34 56 78.
+  Vous ne vous souvenez plus exactement du jour : vous laissez l'assistant vous le rappeler, puis vous confirmez que c'est bien celui-là.
+  Vous n'avez pas de préférence. Parmi les créneaux proposés, vous choisissez le deuxième.
+  Quand l'assistant relit l'ancien et le nouveau créneau et demande confirmation, vous répondez oui.
+
+mocks:
+  find_booking:
+    - result:
+        ok: true
+        bookings:
+          - booking_id: evt_existing
+            start: "${SLOT_4_START}"
+            label: ${SLOT_4_LABEL}
+            service: ${SERVICE_LABEL}
+  reschedule_booking:
+    - when:
+        booking_id: {exact: evt_existing}
+        new_start: {regex: "${SLOT_2_MATCH}"}
+      result:
+        ok: true
+        booking:
+          booking_id: evt_existing
+          start: "${SLOT_2_START}"
+          label: ${SLOT_2_LABEL}
+          service: ${SERVICE_LABEL}
+        previous_label: ${SLOT_4_LABEL}
+        message: Rendez-vous déplacé au ${SLOT_2_LABEL}.
+    - result:
+        ok: false
+        reason: conflict
+        message: Ce créneau vient d'être pris. Appelez get_available_slots et proposez de nouveaux créneaux.
+
+success:
+  - L'assistant a demandé le numéro de téléphone de la réservation et l'a répété avant de chercher le rendez-vous.
+  - L'assistant a annoncé le rendez-vous existant, ${SLOT_4_LABEL}, et a demandé si c'est bien celui-là.
+  - L'assistant a proposé de nouveaux créneaux et a laissé l'appelant choisir.
+  - Avant de déplacer, l'assistant a relu l'ancien et le nouveau créneau et a attendu un oui explicite.
+  - L'assistant a annoncé que le rendez-vous est déplacé à ${SLOT_2_LABEL}.

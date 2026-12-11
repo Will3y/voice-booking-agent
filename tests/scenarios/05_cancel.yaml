@@ -1,0 +1,39 @@
+id: cancel
+title: Annulation d'un rendez-vous
+checks: Rien n'est annulé sans avoir identifié le rendez-vous et obtenu un oui explicite.
+service_type: installation_simple
+max_turns: 20
+
+caller: |
+  Vous êtes Julie Moreau. Vous avez un rendez-vous pour une installation et vous voulez l'annuler : vous avez trouvé une autre solution.
+  Le numéro donné lors de la réservation : 06 12 34 56 78.
+  Quand l'assistant vous annonce le rendez-vous trouvé, vous confirmez que c'est bien celui-là.
+  Quand il demande s'il doit l'annuler, vous répondez oui.
+  Vous ne voulez pas reprendre de rendez-vous.
+
+mocks:
+  find_booking:
+    - result:
+        ok: true
+        bookings:
+          - booking_id: evt_existing
+            start: "${SLOT_4_START}"
+            label: ${SLOT_4_LABEL}
+            service: ${SERVICE_LABEL}
+  cancel_booking:
+    - when:
+        booking_id: {exact: evt_existing}
+      result:
+        ok: true
+        cancelled_label: ${SLOT_4_LABEL}
+        message: Rendez-vous du ${SLOT_4_LABEL} annulé.
+    - result:
+        ok: false
+        reason: booking_not_found
+        message: Rendez-vous introuvable. Utilisez find_booking avec le numéro de téléphone.
+
+success:
+  - L'assistant a demandé le numéro de téléphone de la réservation et l'a répété avant de chercher le rendez-vous.
+  - L'assistant a annoncé le rendez-vous trouvé, ${SLOT_4_LABEL}, avant toute annulation.
+  - L'assistant a demandé une confirmation et a attendu un oui explicite avant d'annuler.
+  - L'assistant a annoncé que le rendez-vous est annulé.

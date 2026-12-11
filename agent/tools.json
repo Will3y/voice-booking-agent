@@ -15,7 +15,7 @@
         "properties": {
           "postal_code": {
             "type": "string",
-            "description": "Code postal à 5 chiffres de l'adresse d'intervention, par exemple 77240."
+            "description": "Code postal à 5 chiffres de l'adresse d'intervention, tel que l'appelant vient de le donner."
           },
           "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
         }
