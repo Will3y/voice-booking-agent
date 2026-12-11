@@ -1,0 +1,49 @@
+# Business rules. Edit this file to adapt the agent to another business;
+# no code change is needed. Validated at startup by app/rules.py.
+
+timezone: Europe/Paris
+
+# Days and hours when an appointment can take place. An appointment must fit
+# entirely between opening and closing time.
+# Times are quoted on purpose: unquoted, YAML reads 09:00 as the number 540.
+working_days: [mon, tue, wed, thu, fri, sat]
+opening_time: "09:00"
+closing_time: "18:00"
+# "morning" and "afternoon" preferences are split at this time.
+afternoon_starts_at: "12:00"
+
+# No appointment sooner than this many hours after the call.
+min_notice_hours: 24
+# Travel time kept free before and after every busy period of the calendar.
+travel_buffer_minutes: 30
+# Appointments start on this grid, counted from the opening time.
+slot_step_minutes: 30
+# How far ahead the agent looks for free slots.
+search_horizon_days: 14
+# Maximum number of slots offered to the caller in one answer.
+max_slots: 3
+
+service_types:
+  installation_simple:
+    label: installation simple
+    duration_minutes: 60
+  installation_complete:
+    label: installation complète
+    duration_minutes: 120
+  depannage:
+    label: dépannage
+    duration_minutes: 60
+
+# Service area: Seine-et-Marne around Cesson. Quoted so that a code starting
+# with 0 would keep its leading zero.
+postal_codes:
+  - "77240" # Cesson, Vert-Saint-Denis, Seine-Port
+  - "77176" # Savigny-le-Temple, Nandy
+  - "77127" # Lieusaint
+  - "77550" # Moissy-Cramayel, Réau
+  - "77380" # Combs-la-Ville
+  - "77000" # Melun, Vaux-le-Pénil, La Rochette
+  - "77350" # Le Mée-sur-Seine, Boissettes
+  - "77190" # Dammarie-les-Lys
+  - "77310" # Saint-Fargeau-Ponthierry, Pringy, Boissise-le-Roi
+  - "77950" # Rubelles, Voisenon, Maincy
