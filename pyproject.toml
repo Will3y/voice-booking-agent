@@ -1,0 +1,53 @@
+[project]
+name = "voice-booking-agent"
+version = "0.1.0"
+description = "French voice agent that books appointments in Google Calendar (ElevenLabs Agents + FastAPI)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.1",
+    "httpx>=0.29.0",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# No [build-system]: this is an application, not a library. uv installs the
+# dependencies but does not package `app/`; it is imported from the repo root.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W", # pycodestyle
+    "F",      # pyflakes
+    "I",      # import sorting
+    "B",      # bugbear: likely bugs
+    "UP",     # modern syntax for the target version
+    "SIM",    # simplifications
+    "DTZ",    # naive datetimes are forbidden (everything is Europe/Paris-aware)
+    "S",      # security (bandit)
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"] # asserts and fake secrets are fine in tests
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
