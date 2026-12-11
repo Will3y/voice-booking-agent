@@ -7,7 +7,7 @@ behaves like the real client from the tools' point of view.
 import itertools
 from collections.abc import Iterable
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 
 from app.calendar.base import Booking, BookingDetails, CalendarError
 from app.calendar.slots import Interval
@@ -19,6 +19,7 @@ class InMemoryCalendar:
         self.external_busy: list[Interval] = list(external_busy)
         # Set to True to simulate a Google outage in tests.
         self.unavailable = False
+        self.notes: list[tuple[date, str, str]] = []
         self._bookings: dict[str, Booking] = {}
         self._ids = itertools.count(1)
 
@@ -67,6 +68,10 @@ class InMemoryCalendar:
     def cancel_booking(self, booking_id: str) -> bool:
         self._check_available()
         return self._bookings.pop(booking_id, None) is not None
+
+    def add_note(self, title: str, body: str, day: date) -> None:
+        self._check_available()
+        self.notes.append((day, title, body))
 
     def _check_available(self) -> None:
         if self.unavailable:

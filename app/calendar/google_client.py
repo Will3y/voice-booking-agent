@@ -41,6 +41,7 @@ SCOPES = (
 # be used as a search filter. They are how the agent recognises its own events
 # and finds them by phone number.
 _PROP_MARKER = "vba_booking"
+_PROP_NOTE_MARKER = "vba_message"
 _PROP_PHONE = "vba_phone"
 _PROP_NAME = "vba_name"
 _PROP_ADDRESS = "vba_address"
@@ -216,6 +217,19 @@ class GoogleCalendar:
         # 404: unknown id. 410: the event was already deleted.
         response = self._request("DELETE", self._events_path(booking_id), accept=(404, 410))
         return response.status_code not in (404, 410)
+
+    def add_note(self, title: str, body: str, day: dt.date) -> None:
+        # An all-day event marked "transparent": visible at the top of the day,
+        # but it does not count as busy time, so it never hides a free slot.
+        note = {
+            "summary": title,
+            "description": body,
+            "start": {"date": day.isoformat()},
+            "end": {"date": (day + dt.timedelta(days=1)).isoformat()},
+            "transparency": "transparent",
+            "extendedProperties": {"private": {_PROP_NOTE_MARKER: "1"}},
+        }
+        self._request("POST", self._events_path(), json=note)
 
     # --- Google API helpers ---------------------------------------------
 

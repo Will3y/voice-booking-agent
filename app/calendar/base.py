@@ -1,7 +1,7 @@
 """What the rest of the app needs from a calendar, independent of Google."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 
 from app.calendar.slots import Interval
@@ -67,4 +67,12 @@ class CalendarClient(Protocol):
 
     def cancel_booking(self, booking_id: str) -> bool:
         """Delete a booking. False if it did not exist (already cancelled)."""
+        ...
+
+    def add_note(self, title: str, body: str, day: date) -> None:
+        """Leave a note for the calendar owner on `day`, without blocking any time.
+
+        This is how a caller's message reaches the owner: it shows up at the
+        top of the day in the agenda, on every device, with no extra service.
+        """
         ...
