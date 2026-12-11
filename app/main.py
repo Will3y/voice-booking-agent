@@ -9,6 +9,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app import web
 from app.calendar.base import CalendarError
 from app.db import get_engine, init_db
 from app.security import require_tool_secret
@@ -43,6 +44,9 @@ for module in (zone, availability, booking, messages):
         tags=["tools"],
         dependencies=[Depends(require_tool_secret)],
     )
+
+
+app.include_router(web.router)
 
 
 @app.get("/healthz")

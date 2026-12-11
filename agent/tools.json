@@ -1,0 +1,208 @@
+[
+  {
+    "type": "webhook",
+    "name": "check_service_area",
+    "description": "Vérifie si un code postal est dans la zone d'intervention. À appeler dès que l'appelant a donné son code postal, avant de proposer le moindre créneau.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/check_service_area",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["postal_code", "conversation_id"],
+        "properties": {
+          "postal_code": {
+            "type": "string",
+            "description": "Code postal à 5 chiffres de l'adresse d'intervention, par exemple 77240."
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "get_available_slots",
+    "description": "Renvoie jusqu'à trois créneaux libres pour un type d'intervention. Seuls ces créneaux peuvent être proposés à l'appelant. Chaque créneau a un champ `label` à dire tel quel et un champ `start` à renvoyer à create_booking ou reschedule_booking.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/get_available_slots",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["service_type", "conversation_id"],
+        "properties": {
+          "service_type": {
+            "type": "string",
+            "description": "Type d'intervention demandé.",
+            "enum": ["installation_simple", "installation_complete", "depannage"]
+          },
+          "preferred_day": {
+            "type": "string",
+            "description": "Jour souhaité par l'appelant, au format AAAA-MM-JJ. À omettre s'il n'a pas de préférence."
+          },
+          "preferred_period": {
+            "type": "string",
+            "description": "Moment de la journée souhaité : morning pour le matin, afternoon pour l'après-midi. À omettre s'il n'a pas de préférence.",
+            "enum": ["morning", "afternoon"]
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "create_booking",
+    "description": "Réserve un rendez-vous dans l'agenda. À appeler uniquement après avoir relu toutes les informations à l'appelant et obtenu un oui explicite.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/create_booking",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": [
+          "name",
+          "phone",
+          "address",
+          "postal_code",
+          "service_type",
+          "start",
+          "conversation_id"
+        ],
+        "properties": {
+          "name": { "type": "string", "description": "Nom de l'appelant." },
+          "phone": {
+            "type": "string",
+            "description": "Numéro de téléphone de l'appelant, en chiffres, confirmé à voix haute. Exemple : 0612345678."
+          },
+          "address": {
+            "type": "string",
+            "description": "Adresse de l'intervention : numéro, rue et ville."
+          },
+          "postal_code": {
+            "type": "string",
+            "description": "Code postal à 5 chiffres de l'adresse d'intervention."
+          },
+          "service_type": {
+            "type": "string",
+            "description": "Type d'intervention, le même que pour get_available_slots.",
+            "enum": ["installation_simple", "installation_complete", "depannage"]
+          },
+          "start": {
+            "type": "string",
+            "description": "Valeur `start` exacte du créneau choisi, telle que renvoyée par get_available_slots. Exemple : 2027-01-05T10:30:00+01:00."
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "find_booking",
+    "description": "Retrouve les rendez-vous à venir d'un appelant à partir de son numéro de téléphone. À appeler avant de déplacer ou d'annuler un rendez-vous.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/find_booking",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["phone", "conversation_id"],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Numéro de téléphone donné lors de la réservation, en chiffres."
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "reschedule_booking",
+    "description": "Déplace un rendez-vous existant vers un nouveau créneau. À appeler uniquement après avoir relu l'ancien et le nouveau créneau et obtenu un oui explicite.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/reschedule_booking",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["booking_id", "new_start", "conversation_id"],
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "description": "Valeur `booking_id` exacte renvoyée par find_booking ou create_booking."
+          },
+          "new_start": {
+            "type": "string",
+            "description": "Valeur `start` exacte du nouveau créneau, telle que renvoyée par get_available_slots."
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "cancel_booking",
+    "description": "Annule un rendez-vous existant. À appeler uniquement après un oui explicite de l'appelant.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/cancel_booking",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["booking_id", "conversation_id"],
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "description": "Valeur `booking_id` exacte renvoyée par find_booking."
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "leave_message",
+    "description": "Enregistre un message pour le professionnel quand la demande ne peut pas être traitée : hors zone, aucun créneau, question sur les tarifs ou la technique, erreur. Il rappellera l'appelant.",
+    "response_timeout_secs": 20,
+    "api_schema": {
+      "url": "${BACKEND_URL}/tools/leave_message",
+      "method": "POST",
+      "content_type": "application/json",
+      "request_headers": { "X-Tool-Secret": { "secret_id": "${TOOL_SECRET_ID}" } },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["name", "phone", "message", "conversation_id"],
+        "properties": {
+          "name": { "type": "string", "description": "Nom de l'appelant." },
+          "phone": {
+            "type": "string",
+            "description": "Numéro de téléphone où rappeler l'appelant, en chiffres, confirmé à voix haute."
+          },
+          "message": {
+            "type": "string",
+            "description": "Le message de l'appelant, reformulé en une ou deux phrases claires."
+          },
+          "conversation_id": { "type": "string", "dynamic_variable": "system__conversation_id" }
+        }
+      }
+    }
+  }
+]

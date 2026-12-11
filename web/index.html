@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Agent vocal de prise de rendez-vous</title>
+    <style>
+      :root {
+        --ink: #1c2430;
+        --muted: #5b6676;
+        --line: #dfe4ea;
+        --paper: #f6f4ef;
+        --card: #ffffff;
+        --accent: #0f6e5c;
+        --warn-bg: #fff6e0;
+        --warn-line: #e6c56a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 3.5rem 1.5rem 9rem;
+      }
+      .eyebrow {
+        margin: 0 0 0.75rem;
+        color: var(--accent);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.9rem, 5vw, 2.6rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .lead {
+        margin: 0 0 2.5rem;
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+      h2 {
+        margin: 2.5rem 0 0.75rem;
+        font-size: 1.05rem;
+      }
+      .phrases {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.6rem;
+      }
+      .phrases li {
+        padding: 0.8rem 1rem;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        border-radius: 6px;
+      }
+      .phrases span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .steps {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .steps li {
+        margin-bottom: 0.35rem;
+      }
+      .notice {
+        margin-top: 2.5rem;
+        padding: 0.9rem 1rem;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        border-radius: 6px;
+        font-size: 0.95rem;
+      }
+      .notice p {
+        margin: 0;
+      }
+      .notice p + p {
+        margin-top: 0.5rem;
+      }
+      footer {
+        margin-top: 3rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      code {
+        font-size: 0.9em;
+        background: #ebe8e0;
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Démonstration</p>
+      <h1>Prenez rendez-vous en parlant à l'agent</h1>
+      <p class="lead">
+        Cet assistant vocal répond à la place d'un artisan : il vérifie la zone d'intervention,
+        consulte l'agenda, propose des créneaux et réserve. Cliquez sur le bouton d'appel en bas à
+        droite et parlez-lui en français.
+      </p>
+
+      <h2>Trois choses à essayer</h2>
+      <ul class="phrases">
+        <li>
+          « Bonjour, je voudrais un rendez-vous pour une installation simple. »
+          <span>Réservation complète. Donnez le code postal 77240.</span>
+        </li>
+        <li>
+          « J'habite à Paris, dans le 75011. »
+          <span>Hors zone : l'agent refuse et propose de laisser un message.</span>
+        </li>
+        <li>
+          « Je voudrais déplacer mon rendez-vous. »
+          <span>L'agent le retrouve avec votre numéro de téléphone.</span>
+        </li>
+      </ul>
+
+      <h2>Ce qui se passe pendant l'appel</h2>
+      <ol class="steps">
+        <li>L'agent vérifie le code postal auprès du serveur.</li>
+        <li>Il lit les disponibilités réelles dans Google Agenda.</li>
+        <li>Il relit vos informations et attend votre accord.</li>
+        <li>Il crée le rendez-vous, après avoir revérifié que le créneau est toujours libre.</li>
+      </ol>
+
+      <div class="notice">
+        <p>
+          <strong>Page de démonstration.</strong> Les rendez-vous sont créés dans un agenda de test.
+          N'indiquez pas vos vraies coordonnées : un nom et un numéro inventés suffisent.
+        </p>
+        <!--SETUP_NOTICE-->
+      </div>
+
+      <footer>Agent vocal : ElevenLabs. Serveur : Python, FastAPI. Agenda : Google Calendar.</footer>
+    </main>
+
+    <!--WIDGET-->
+  </body>
+</html>

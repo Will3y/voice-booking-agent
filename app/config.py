@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/calls.db"
     retention_days: int = Field(default=30, ge=1)
     rules_file: Path = Path("config/rules.yaml")
+    # Public https address of this backend, as ElevenLabs must call it.
+    backend_url: str = ""
 
     # --- ElevenLabs ---
     # SecretStr hides the value in logs and reprs (`SecretStr('**********')`);

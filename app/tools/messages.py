@@ -81,5 +81,5 @@ def leave_message(
         )
     return LeaveMessageResult(
         phone_spoken=spoken_phone(phone),
-        message="Message enregistré et transmis à Nicolas, qui rappellera.",
+        message="Message enregistré et transmis. L'appelant sera rappelé.",
     )

@@ -14,5 +14,9 @@ uv sync               # install dependencies into .venv (Python 3.12)
 uv run pytest         # tests
 uv run ruff check .   # lint
 uv run mypy           # strict type check of the app package
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload   # demo page on http://localhost:8000
+
+uv run python -m scripts.check_calendar        # read-only check of the Google Calendar access
+uv run python -m agent.setup_agent --dry-run   # show what would be sent to ElevenLabs
+uv run python -m agent.setup_agent             # create or update the agent and its tools
 ```

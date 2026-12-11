@@ -1,0 +1,45 @@
+# Settings of the voice agent that are not secrets. Applied to ElevenLabs by
+#   uv run python -m agent.setup_agent
+# Secrets and the backend URL stay in .env.
+
+# Name of the agent in the ElevenLabs dashboard. Also how the script finds an
+# existing agent when ELEVENLABS_AGENT_ID is not set.
+name: Prise de rendez-vous - assistant de Nicolas
+
+# Injected in the system prompt.
+owner_name: Nicolas
+business: réalise des installations et des dépannages à domicile autour de Cesson, en Seine-et-Marne
+
+# First words of the agent. The recording notice is only said when record_calls is true.
+greeting: Bonjour, je suis l'assistant vocal de Nicolas.
+recording_notice: Cet appel est enregistré pour assurer le suivi de votre demande.
+opening_question: Je peux vous proposer un rendez-vous, le déplacer ou l'annuler. Que puis-je faire pour vous ?
+
+language: fr
+
+# LLM that drives the conversation. A fast model matters more than a large one
+# here: every extra second of thinking is silence on the phone.
+llm: gemini-2.5-flash
+temperature: 0.2
+
+# Speech synthesis. eleven_v4_turbo is the platform default and covers French;
+# eleven_flash_v2_5 is the lower-latency alternative.
+tts_model: eleven_v4_turbo
+# Leave empty to keep the default voice (English accent). Pick a French voice
+# in the ElevenLabs voice library and paste its id here.
+voice_id: ""
+
+# Let the agent hang up by itself once the caller is done.
+enable_end_call: true
+max_call_seconds: 600
+
+# --- Privacy ---
+# Audio recording on the ElevenLabs side. When true, the greeting announces it.
+record_calls: false
+# ElevenLabs deletes transcripts (and audio) after this many days.
+retention_days: 30
+
+# --- Abuse protection ---
+# The web widget needs a public agent, so anyone with the page can start a
+# call. This caps how many calls per day can be billed to the account.
+daily_call_limit: 50
