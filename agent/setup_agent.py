@@ -33,6 +33,8 @@ from app.rules import BusinessRules, load_rules
 AGENT_DIR = Path(__file__).parent
 API_BASE_URL = "https://api.elevenlabs.io"
 TOOL_SECRET_NAME = "voice_booking_tool_secret"  # noqa: S105 - a name, not a value
+WEBHOOK_NAME = "voice-booking-agent post-call"
+WEBHOOK_PATH = "/webhooks/elevenlabs/post-call"
 
 # What the post-call analysis must tell us about each call (used by the
 # post-call webhook to file the call as booked / message / abandoned).
@@ -115,7 +117,11 @@ def load_tool_configs(path: Path, backend_url: str, secret_id: str) -> list[dict
 
 
 def build_agent_payload(
-    config: AgentConfig, rules: BusinessRules, prompt: str, tool_ids: list[str]
+    config: AgentConfig,
+    rules: BusinessRules,
+    prompt: str,
+    tool_ids: list[str],
+    webhook_id: str | None = None,
 ) -> dict[str, Any]:
     prompt_config: dict[str, Any] = {
         "prompt": prompt,
@@ -139,6 +145,14 @@ def build_agent_payload(
     if config.voice_id:
         tts["voice_id"] = config.voice_id
 
+    platform_settings = _platform_settings(config)
+    if webhook_id:
+        # Per-agent override: only this agent's calls are sent to our backend,
+        # whatever else lives in the workspace.
+        platform_settings["workspace_overrides"] = {
+            "webhooks": {"post_call_webhook_id": webhook_id, "events": ["transcript"]}
+        }
+
     return {
         "name": config.name,
         "conversation_config": {
@@ -150,26 +164,30 @@ def build_agent_payload(
             "tts": tts,
             "conversation": {"max_duration_seconds": config.max_call_seconds},
         },
-        "platform_settings": {
-            # The web widget only works with a public agent.
-            "auth": {"enable_auth": False},
-            "privacy": {
-                "record_voice": config.record_calls,
-                "retention_days": config.retention_days,
-            },
-            "call_limits": {"daily_limit": config.daily_call_limit},
-            "data_collection": {
-                "outcome": {
-                    "type": "string",
-                    "description": (
-                        "Résultat de l'appel. booked : un rendez-vous a été créé. "
-                        "rescheduled : un rendez-vous a été déplacé. cancelled : un rendez-vous "
-                        "a été annulé. message : un message a été laissé. abandoned : rien de "
-                        "tout cela."
-                    ),
-                    "enum": list(OUTCOMES),
-                }
-            },
+        "platform_settings": platform_settings,
+    }
+
+
+def _platform_settings(config: AgentConfig) -> dict[str, Any]:
+    return {
+        # The web widget only works with a public agent.
+        "auth": {"enable_auth": False},
+        "privacy": {
+            "record_voice": config.record_calls,
+            "retention_days": config.retention_days,
+        },
+        "call_limits": {"daily_limit": config.daily_call_limit},
+        "data_collection": {
+            "outcome": {
+                "type": "string",
+                "description": (
+                    "Résultat de l'appel. booked : un rendez-vous a été créé. "
+                    "rescheduled : un rendez-vous a été déplacé. cancelled : un rendez-vous "
+                    "a été annulé. message : un message a été laissé. abandoned : rien de "
+                    "tout cela."
+                ),
+                "enum": list(OUTCOMES),
+            }
         },
     }
 
@@ -235,6 +253,26 @@ class ElevenLabsClient:
             self._send("PATCH", f"/v1/convai/agents/{agent_id}", payload)
             return agent_id
         return str(self._send("POST", "/v1/convai/agents/create", payload)["agent_id"])
+
+    def find_webhook(self, name: str) -> str | None:
+        response = self._http.get("/v1/workspace/webhooks")
+        response.raise_for_status()
+        for webhook in response.json().get("webhooks", []):
+            if webhook["name"] == name and not webhook.get("is_disabled"):
+                return str(webhook["webhook_id"])
+        return None
+
+    def create_webhook(self, name: str, url: str) -> tuple[str, str]:
+        """Create an HMAC-signed webhook. Returns (id, signing secret).
+
+        The secret is only given at creation: it must be stored right away.
+        """
+        settings = {"auth_type": "hmac", "name": name, "webhook_url": url}
+        created = self._send("POST", "/v1/workspace/webhooks", {"settings": settings})
+        return str(created["webhook_id"]), str(created["webhook_secret"])
+
+    def delete_webhook(self, webhook_id: str) -> None:
+        self._http.delete(f"/v1/workspace/webhooks/{webhook_id}").raise_for_status()
 
     def _list(self, path: str, key: str, search: str) -> list[dict[str, Any]]:
         """All items whose name starts with `search`, following pagination."""
@@ -317,8 +355,13 @@ def main(argv: list[str] | None = None) -> int:
                 tool_ids.append(client.upsert_tool(tool))
                 print(f"tool    {tool['name']}")
             agent_id = settings.elevenlabs_agent_id or client.find_agent(config.name)
+            # Created separately by agent.setup_webhook; attached when it exists.
+            webhook_id = client.find_webhook(WEBHOOK_NAME)
+            print(
+                f"webhook {WEBHOOK_NAME if webhook_id else '(none yet: run agent.setup_webhook)'}"
+            )
             agent_id = client.upsert_agent(
-                agent_id, build_agent_payload(config, rules, prompt, tool_ids)
+                agent_id, build_agent_payload(config, rules, prompt, tool_ids, webhook_id)
             )
     except httpx.HTTPStatusError as exc:
         # The response body explains which field ElevenLabs rejected. The

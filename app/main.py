@@ -3,15 +3,19 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlmodel import Session
 
-from app import web
+from app import web, webhooks
 from app.calendar.base import CalendarError
+from app.config import get_settings
 from app.db import get_engine, init_db
+from app.history import purge_old_records
 from app.security import require_tool_secret
 from app.tools import availability, booking, messages, zone
 from app.tools.common import ToolError, ToolFailure
@@ -24,7 +28,11 @@ TOOLS_PREFIX = "/tools"
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Runs once at startup (before `yield`) and once at shutdown (after)."""
-    init_db(get_engine())
+    engine = get_engine()
+    init_db(engine)
+    # Also purge here, so data expires even on a day without any call.
+    with Session(engine) as session:
+        purge_old_records(session, datetime.now(UTC), get_settings().retention_days)
     yield
 
 
@@ -47,6 +55,7 @@ for module in (zone, availability, booking, messages):
 
 
 app.include_router(web.router)
+app.include_router(webhooks.router, tags=["webhooks"])
 
 
 @app.get("/health")

@@ -41,3 +41,21 @@ class Message(SQLModel, table=True):
     message: str
     forwarded: bool = False  # True once it has been written to the calendar
     conversation_id: str | None = Field(default=None, index=True)
+
+
+class CallRecord(SQLModel, table=True):
+    """One line per finished call, filled by the ElevenLabs post-call webhook."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = Field(default_factory=_utcnow, index=True)
+    # Unique: ElevenLabs may deliver the same event twice (retries).
+    conversation_id: str = Field(unique=True, index=True)
+    started_at: datetime | None = None
+    duration_secs: int | None = None
+    # "booked" | "rescheduled" | "cancelled" | "message" | "abandoned"
+    outcome: str = Field(index=True)
+    summary: str | None = None
+    # JSON text: [{"role": "agent" | "user", "message": "..."}]
+    transcript: str = "[]"
+    # JSON text: names of the tools called during the call, in order.
+    tools_used: str = "[]"

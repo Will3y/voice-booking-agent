@@ -19,4 +19,5 @@ uv run uvicorn app.main:app --reload   # demo page on http://localhost:8000
 uv run python -m scripts.check_calendar        # read-only check of the Google Calendar access
 uv run python -m agent.setup_agent --dry-run   # show what would be sent to ElevenLabs
 uv run python -m agent.setup_agent             # create or update the agent and its tools
+uv run python -m agent.setup_webhook           # create the post-call webhook, print its secret
 ```
