@@ -15,7 +15,7 @@ def build_calendar(settings: Settings, rules: BusinessRules) -> CalendarClient:
     from app.calendar.google_client import GoogleCalendar, build_http_client
 
     return GoogleCalendar(
-        http=build_http_client(),
+        http=build_http_client(settings.google_application_credentials),
         booking_calendar_id=settings.google_booking_calendar_id,
         busy_calendar_ids=settings.google_busy_calendar_ids,
         tz=rules.tz,

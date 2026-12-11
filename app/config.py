@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     # (`["a","b"]`). We want a plain comma-separated value in `.env`, so we
     # turn decoding off and split the string ourselves in the validator below.
     google_busy_calendar_ids: Annotated[list[str], NoDecode] = []
+    # Path to the service-account key file. Declared here because values in
+    # `.env` are read into this class only: they are not exported to the
+    # process environment, where google-auth would otherwise look for it.
+    google_application_credentials: str = ""
 
     @field_validator("google_busy_calendar_ids", mode="before")
     @classmethod

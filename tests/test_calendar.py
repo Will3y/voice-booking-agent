@@ -4,6 +4,7 @@ requests never leave the process, but their URL, query and body are checked."""
 import json
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -12,11 +13,20 @@ import httpx
 import pytest
 
 from app.calendar.base import BookingDetails, CalendarError
-from app.calendar.google_client import API_BASE_URL, GoogleAuth, GoogleCalendar
+from app.calendar.factory import build_calendar
+from app.calendar.google_client import (
+    API_BASE_URL,
+    GoogleAuth,
+    GoogleCalendar,
+    load_credentials,
+)
 from app.calendar.memory import InMemoryCalendar
 from app.calendar.slots import Interval
+from app.config import Settings
+from app.rules import load_rules
 
 PARIS = ZoneInfo("Europe/Paris")
+RULES = load_rules(Path("config/rules.yaml"))
 BOOKING_CALENDAR = "rdv123@group.calendar.google.com"
 PERSONAL_CALENDAR = "perso@example.com"
 PHONE = "+33612345678"
@@ -270,6 +280,25 @@ def test_auth_refreshes_once_then_reuses_the_token() -> None:
 
     assert seen == ["Bearer token-1", "Bearer token-1"]
     assert credentials.refresh_count == 1
+
+
+def test_key_file_from_settings_is_loaded_explicitly(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Regression: the path written in .env was ignored, and google-auth fell
+    # back to the developer's own gcloud login (403 "insufficient scopes").
+    # A path that does not exist must therefore fail loudly, not fall back.
+    missing = str(tmp_path / "no-such-key.json")
+    with pytest.raises(FileNotFoundError):
+        load_credentials(missing)
+
+    monkeypatch.setenv("CALENDAR_BACKEND", "google")
+    monkeypatch.setenv("GOOGLE_BOOKING_CALENDAR_ID", BOOKING_CALENDAR)
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", missing)
+    settings = Settings(_env_file=None)
+    assert settings.google_application_credentials == missing
+    with pytest.raises(FileNotFoundError):
+        build_calendar(settings, RULES)
 
 
 # --- In-memory calendar ---------------------------------------------------------

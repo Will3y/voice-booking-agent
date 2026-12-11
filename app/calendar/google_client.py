@@ -23,6 +23,7 @@ import google.auth
 import google.auth.credentials
 import google.auth.transport.requests
 import httpx
+from google.oauth2 import service_account
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.calendar.base import Booking, BookingDetails, CalendarError
@@ -72,15 +73,31 @@ class GoogleAuth(httpx.Auth):
         yield request
 
 
-def build_http_client() -> httpx.Client:
-    """HTTP client authenticated with Application Default Credentials.
+def load_credentials(key_file: str) -> google.auth.credentials.Credentials:
+    """Credentials of the service account that the calendars are shared with.
 
-    Locally, ADC reads the service-account key file named by the
-    GOOGLE_APPLICATION_CREDENTIALS environment variable. On Cloud Run it uses
-    the identity attached to the service, so no key file is deployed.
+    With a key file (local runs), the file is loaded explicitly. Without one
+    (Cloud Run), Application Default Credentials give the identity attached to
+    the service, so no key file is ever deployed.
+
+    The explicit load matters: falling back to ADC on a developer machine would
+    silently pick up the developer's own `gcloud` login, which has neither the
+    calendar scopes nor access to the shared calendar.
     """
-    credentials, _project = google.auth.default(scopes=SCOPES)
-    return httpx.Client(base_url=API_BASE_URL, auth=GoogleAuth(credentials), timeout=10.0)
+    credentials: google.auth.credentials.Credentials
+    if key_file:
+        credentials = service_account.Credentials.from_service_account_file(  # type: ignore[no-untyped-call]
+            key_file, scopes=SCOPES
+        )
+    else:
+        credentials, _project = google.auth.default(scopes=SCOPES)
+    return credentials
+
+
+def build_http_client(key_file: str = "") -> httpx.Client:
+    return httpx.Client(
+        base_url=API_BASE_URL, auth=GoogleAuth(load_credentials(key_file)), timeout=10.0
+    )
 
 
 # --- Shapes of the Google payloads we read ----------------------------------
