@@ -58,7 +58,7 @@ select = [
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["app", "agent", "evaluation"]
+files = ["app", "agent", "evaluation", "scripts"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]

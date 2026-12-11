@@ -25,5 +25,11 @@ uv run python -m evaluation.evaluate --dry-run # show the tests built from tests
 uv run python -m evaluation.evaluate           # play the scenarios against the agent (mocked tools)
 ```
 
+Deployment on Cloud Run, from an empty project to a checked service: [docs/deployment.md](docs/deployment.md).
+
+```bash
+uv run python -m scripts.check_deployment https://<service>.run.app   # read-only smoke test
+```
+
 Evaluation reports: [first run](docs/evaluation-baseline.md), before the prompt fixes it led to,
 and [current state](docs/evaluation.md).
