@@ -50,7 +50,7 @@ jobs:
         run: |
           docker run -d --name app -p 8080:8080 voice-booking-agent
           for attempt in $(seq 1 20); do
-            if curl -fsS http://localhost:8080/healthz; then exit 0; fi
+            if curl -fsS http://localhost:8080/health; then exit 0; fi
             sleep 1
           done
           docker logs app

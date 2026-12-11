@@ -23,6 +23,14 @@ dev = [
     "types-pyyaml>=6.0.12.20261122",
 ]
 
+[tool.uv]
+# Supply-chain protection: ignore any package version published less than
+# 7 days ago, so a freshly compromised release is never installed. Declared
+# here (not only in a developer's own uv config) because the setting is
+# recorded in uv.lock: CI and the Docker build must resolve with the same one,
+# or `uv sync --locked` rejects the lock file.
+exclude-newer = "7 days"
+
 # No [build-system]: this is an application, not a library. uv installs the
 # dependencies but does not package `app/`; it is imported from the repo root.
 

@@ -49,9 +49,13 @@ for module in (zone, availability, booking, messages):
 app.include_router(web.router)
 
 
-@app.get("/healthz")
-def healthz() -> dict[str, str]:
-    """Liveness probe used by Cloud Run and by the CI smoke test."""
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Liveness probe, used by the CI smoke test.
+
+    Not named /healthz: Cloud Run reserves that path and answers 404 itself,
+    before the request ever reaches the container.
+    """
     return {"status": "ok"}
 
 

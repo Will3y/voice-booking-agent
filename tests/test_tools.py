@@ -120,7 +120,7 @@ def test_tools_are_closed_when_no_secret_is_configured(client: TestClient) -> No
 
 def test_health_check_is_public(client: TestClient) -> None:
     client.headers.pop("X-Tool-Secret")
-    assert client.get("/healthz").status_code == 200
+    assert client.get("/health").status_code == 200
 
 
 # --- check_service_area ---------------------------------------------------------

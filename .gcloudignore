@@ -1,0 +1,21 @@
+# What `gcloud run deploy --source .` must NOT upload to Cloud Build.
+# Explicit on purpose: secrets and local data never leave the machine.
+.git
+.github
+.gitignore
+.venv
+.env
+.env.*
+*service-account*.json
+*credentials*.json
+*.pem
+*.key
+data/
+tests/
+scripts/
+reports/
+.claude/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+**/__pycache__/

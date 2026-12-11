@@ -10,8 +10,8 @@ def make_settings(**overrides: object) -> Settings:
     return Settings(_env_file=None, **overrides)  # type: ignore[arg-type]
 
 
-def test_healthz() -> None:
-    response = TestClient(app).get("/healthz")
+def test_health() -> None:
+    response = TestClient(app).get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 

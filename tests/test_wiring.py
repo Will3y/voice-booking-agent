@@ -34,7 +34,7 @@ def real_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestCl
 
 
 def test_startup_creates_the_database(real_app: TestClient, tmp_path: Path) -> None:
-    assert real_app.get("/healthz").json() == {"status": "ok"}
+    assert real_app.get("/health").json() == {"status": "ok"}
     assert (tmp_path / "history" / "calls.db").is_file()
 
 
